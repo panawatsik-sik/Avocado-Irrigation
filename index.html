@@ -2226,6 +2226,7 @@ body.hv-report-open{overflow:hidden}
       rainMetaPrefix: 'ปริมาณน้ำฝนคาดการณ์ช่วงวันที่',
       rainMetaTo: 'ถึง',
       rainMetaSource: 'แหล่งข้อมูล: Open-Meteo',
+      rainMetaFilter: 'นับเฉพาะวันที่ฝนตั้งแต่ {n} มม.',
       waterStatusCardH2: 'สถานการณ์น้ำใกล้แปลง',
       waterStatusCardHint: 'แสดงเขื่อน/อ่างเก็บน้ำ ระดับน้ำแม่น้ำ/คลอง และฝนสะสม 24 ชั่วโมง บนแผนที่ใกล้แปลงของคุณ สำหรับติดตามสถานการณ์เท่านั้น ไม่ได้ใช้ในการคำนวณน้ำหรือปุ๋ยของแอป',
       waterStatusGpsBtnLabel: 'ตรวจสอบจากพิกัด GPS',
@@ -2562,9 +2563,13 @@ body.hv-report-open{overflow:hidden}
       visitCounterSuffix: 'ครั้ง',
       etoSourceTmd: 'กรมอุตุนิยมวิทยา (TMD)',
       etoSourceNasa: 'NASA POWER',
+      etoSourceOm: 'Open-Meteo (พยากรณ์ FAO-56)',
       etoDateNotePrefix: 'ค่า ETo จาก',
       etoRecalcAfter: 'แนะนำคำนวณใหม่หลังวันที่',
-      gpsTmdFailFallback: 'ดึงข้อมูลจาก TMD ไม่สำเร็จ กำลังลองใช้ NASA POWER แทน...',
+      gpsTmdFailFallback: 'ดึงข้อมูลจาก TMD ไม่สำเร็จ กำลังลองใช้ค่าพยากรณ์จาก Open-Meteo แทน...',
+      gpsCallingOpenMeteo: 'กำลังเรียกค่าพยากรณ์ ETo (FAO-56) จาก Open-Meteo...',
+      gpsOmSuccess: 'ดึงค่าพยากรณ์ ETo จาก Open-Meteo สำเร็จ —',
+      gpsOmFailFallback: 'ดึงข้อมูลจาก Open-Meteo ไม่สำเร็จ กำลังลองใช้ NASA POWER แทน...',
       unitKm: 'กม.',
       unitM: 'ม.',
       unitHr: 'ชั่วโมง',
@@ -2624,6 +2629,7 @@ body.hv-report-open{overflow:hidden}
       rainMetaPrefix: 'Forecast rainfall for',
       rainMetaTo: 'to',
       rainMetaSource: 'Source: Open-Meteo',
+      rainMetaFilter: 'only days with {n} mm or more are counted',
       waterStatusCardH2: 'Nearby Water Status',
       waterStatusCardHint: 'Shows dams/reservoirs, river/canal water levels, and 24-hour accumulated rainfall on a map near your field. For situational awareness only — not used in the app\'s irrigation or fertilizer calculations.',
       waterStatusGpsBtnLabel: 'Check from GPS location',
@@ -2960,9 +2966,13 @@ body.hv-report-open{overflow:hidden}
       visitCounterSuffix: 'times',
       etoSourceTmd: 'Thai Meteorological Department (TMD)',
       etoSourceNasa: 'NASA POWER',
+      etoSourceOm: 'Open-Meteo (FAO-56 forecast)',
       etoDateNotePrefix: 'ETo data from',
       etoRecalcAfter: 'Recommended to recalculate after',
-      gpsTmdFailFallback: 'Could not reach TMD, trying NASA POWER instead...',
+      gpsTmdFailFallback: 'Could not reach TMD, trying the Open-Meteo forecast instead...',
+      gpsCallingOpenMeteo: 'fetching the ETo (FAO-56) forecast from Open-Meteo...',
+      gpsOmSuccess: 'Fetched the ETo forecast from Open-Meteo —',
+      gpsOmFailFallback: 'Could not reach Open-Meteo, trying NASA POWER instead...',
       unitKm: 'km',
       unitM: 'm',
       unitHr: 'h',
@@ -3216,7 +3226,7 @@ body.hv-report-open{overflow:hidden}
   // as drought sets in. normal = full requirement, drought = deficit irrigation.
   let droughtStatus = 'normal';
   const DROUGHT_FACTOR = { normal: 1.0, risk: 0.8, drought: 0.6 };
-  // Tracks where the current ETo value came from (TMD/NASA) and its date range,
+  // Tracks where the current ETo value came from (TMD/Open-Meteo/NASA) and its date range,
   // so the water result can tell farmers when to recalculate. Cleared if the
   // farmer edits the ETo field by hand, since the stored dates no longer apply.
   let etoSourceInfo = null;
@@ -3983,7 +3993,8 @@ body.hv-report-open{overflow:hidden}
     document.getElementById('outFreq').textContent = r.freqDays;
     document.getElementById('waterNote').innerHTML = r.note;
     if(waterMode === 'mature' && etoSourceInfo){
-      const sourceLabel = etoSourceInfo.source === 'tmd' ? t('etoSourceTmd') : t('etoSourceNasa');
+      const sourceLabel = etoSourceInfo.source === 'tmd' ? t('etoSourceTmd')
+        : etoSourceInfo.source === 'openmeteo' ? t('etoSourceOm') : t('etoSourceNasa');
       const dateNote = '📅 ' + t('etoDateNotePrefix') + ' ' + sourceLabel + ' ('
         + fmtDateDMY(etoSourceInfo.start) + '–' + fmtDateDMY(etoSourceInfo.end) + ') · '
         + t('etoRecalcAfter') + ' ' + fmtDateDMY(etoSourceInfo.end);
@@ -4254,6 +4265,9 @@ body.hv-report-open{overflow:hidden}
                + ' ' + t('rainMetaTo') + ' ' + fmtDateDMY(p.end_date) + ' · ';
         }
         line += t('rainMetaSource');
+        if(typeof rdata.min_daily_mm === 'number' && rdata.min_daily_mm > 0){
+          line += ' · ' + t('rainMetaFilter').replace('{n}', rdata.min_daily_mm);
+        }
         rainMeta.textContent = line;
         rainMeta.classList.remove('hidden');
       }
@@ -4303,7 +4317,14 @@ body.hv-report-open{overflow:hidden}
         if(TMD_PROXY_URL.indexOf('YOUR-PROJECT-REF') === -1){
         try{
           const proxiedUrl = TMD_PROXY_URL + '?lat=' + lat.toFixed(4) + '&lon=' + lon.toFixed(4);
-          const tmdResp = await fetch(proxiedUrl);
+          // Give up on TMD after 12 s so the fallback runs promptly even if the
+          // proxy itself hangs (AbortController for older iOS Safari support).
+          const tmdCtrl = new AbortController();
+          const tmdTimer = setTimeout(() => tmdCtrl.abort(), 12000);
+          let tmdResp;
+          try { tmdResp = await fetch(proxiedUrl, { signal: tmdCtrl.signal }); }
+          catch (e) { throw new Error(e && e.name === 'AbortError' ? 'timeout 12 s' : ((e && e.message) || String(e))); }
+          finally { clearTimeout(tmdTimer); }
           if(!tmdResp.ok) throw new Error('HTTP ' + tmdResp.status);
           const tmdData = await tmdResp.json();
           if(tmdData.status !== 'success' || !Array.isArray(tmdData.data) || tmdData.data.length === 0){
@@ -4346,6 +4367,42 @@ body.hv-report-open{overflow:hidden}
         }
         }
 
+        // ---- Fallback 1: Open-Meteo ETo (FAO-56 Penman-Monteith) 10-day forecast ----
+        // Same kind of value as TMD's bulletin (a forecast for the next 10 days),
+        // so it is used before NASA POWER, which only has past days.
+        setGpsStatus(t('gpsCoord') + ' ' + lat.toFixed(3) + ', ' + lon.toFixed(3) + ' — ' + t('gpsCallingOpenMeteo'));
+        try{
+          const omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4)
+            + '&longitude=' + lon.toFixed(4)
+            + '&daily=et0_fao_evapotranspiration&timezone=Asia%2FBangkok&forecast_days=10';
+          const omCtrl = new AbortController();
+          const omTimer = setTimeout(() => omCtrl.abort(), 12000);
+          let omResp;
+          try { omResp = await fetch(omUrl, { signal: omCtrl.signal }); }
+          catch (e) { throw new Error(e && e.name === 'AbortError' ? 'timeout 12 s' : ((e && e.message) || String(e))); }
+          finally { clearTimeout(omTimer); }
+          if(!omResp.ok) throw new Error('HTTP ' + omResp.status);
+          const omData = await omResp.json();
+          const times = (omData && omData.daily && omData.daily.time) || [];
+          const vals = (omData && omData.daily && omData.daily.et0_fao_evapotranspiration) || [];
+          const days = times.map((d, i) => ({ date: d, eto: vals[i] })).filter(x => typeof x.eto === 'number' && x.eto >= 0);
+          if(days.length < 7) throw new Error('only ' + days.length + ' forecast days');
+          const omSum = days.reduce((s, x) => s + x.eto, 0) * (10 / days.length);
+          document.getElementById('eto').value = omSum.toFixed(1);
+          const omStart = days[0].date, omEnd = days[days.length - 1].date;
+          etoSourceInfo = { source:'openmeteo', start:omStart, end:omEnd };
+          setGpsStatus(t('gpsOmSuccess') + ' ETo ' + omSum.toFixed(1) + ' ' + t('unitMm10d')
+            + ' (' + fmtDateDMY(omStart) + '–' + fmtDateDMY(omEnd) + ')', 'success');
+          await fetchRainForGps(lat, lon);
+          setGpsLoading(false);
+          return;
+        } catch(omErr){
+          console.error('Open-Meteo ETo failed:', omErr);
+          setGpsStatus(t('gpsCoord') + ' ' + lat.toFixed(3) + ', ' + lon.toFixed(3) + ' — '
+            + t('gpsOmFailFallback') + ' (' + (omErr && omErr.message ? omErr.message : omErr) + ')');
+        }
+
+        // ---- Fallback 2: NASA POWER (past days) ----
         setGpsStatus(t('gpsCoord') + ' ' + lat.toFixed(3) + ', ' + lon.toFixed(3) + ' — ' + t('gpsCallingApi'));
 
         try{
