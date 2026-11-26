@@ -126,12 +126,12 @@
 
   label.field-label{ display:block; font-size:13.5px; font-weight:600; color:var(--ink); margin-bottom:8px; }
 
-  select, input[type="number"]{
+  select, input[type="number"], input[type="time"]{
     width:100%; font-family:'Sarabun',sans-serif; font-size:16px; padding:13px 14px;
     border-radius:var(--radius-sm); border:1.5px solid var(--line); background:var(--surface-soft);
     color:var(--ink); appearance:none; -webkit-appearance:none;
   }
-  select:focus, input[type="number"]:focus{ outline:none; border-color:var(--leaf-light); background:#fff; }
+  select:focus, input[type="number"]:focus, input[type="time"]:focus{ outline:none; border-color:var(--leaf-light); background:#fff; }
   .select-wrap{position:relative;}
   .select-wrap::after{
     content:""; position:absolute; right:16px; top:50%; width:9px; height:9px;
@@ -1694,10 +1694,10 @@ body.hv-report-open{overflow:hidden}
         </div>
       </div>
       <div class="field" style="margin-top:14px;">
-        <label class="field-label" for="rainfall" data-i18n="rainfallLabel">ปริมาณน้ำฝนคาดการณ์ราย 2 วัน</label>
+        <label class="field-label" for="rainfall" data-i18n="rainfallLabel">ปริมาณน้ำฝนคาดการณ์ราย 10 วัน</label>
         <div class="unit-input">
           <input type="number" id="rainfall" placeholder="0" min="0" step="0.1" value="0">
-          <span class="unit-tag" data-i18n="rainfallUnit">มม./2 วัน</span>
+          <span class="unit-tag" data-i18n="rainfallUnit">มม./10 วัน</span>
         </div>
         <p class="hint hidden" id="rainMetaNote" style="margin-top:6px; font-size:11.5px;"></p>
       </div>
@@ -1839,10 +1839,14 @@ body.hv-report-open{overflow:hidden}
         </div>
       </div>
       <div class="result-note" id="waterNote"></div>
+      <div style="margin-top:14px;">
+        <label class="field-label" for="calTime" data-i18n="calTimeLabel" style="color:var(--leaf-pale);">เวลาที่ต้องการให้แจ้งเตือน</label>
+        <input type="time" id="calTime" value="06:00" step="300">
+      </div>
       <button type="button" class="gps-btn" id="addCalendarBtn" onclick="addWateringToCalendar()" style="margin-top:14px;">
         <span data-i18n="addCalendarBtn">📅 เพิ่มลง Google Calendar</span>
       </button>
-      <p class="hint" id="calendarHint" data-i18n="calendarHint" style="margin-top:6px; font-size:11.5px;">สร้างการเตือนรดน้ำทุก 2 วัน และเตือนคำนวณใหม่ในวันที่ 3</p>
+      <p class="hint" id="calendarHint" data-i18n="calendarHint" style="margin-top:6px; font-size:11.5px;">สร้างการเตือนรดน้ำตามความถี่ที่คำนวณได้ตลอดช่วงพยากรณ์ 10 วัน และเตือนให้คำนวณใหม่เมื่อพยากรณ์หมดอายุ</p>
       <details class="breakdown">
         <summary data-i18n="viewDetailsWater">ดูรายละเอียดการคำนวณ</summary>
         <div class="breakdown-table" id="waterBreakdown"></div>
@@ -2222,10 +2226,11 @@ body.hv-report-open{overflow:hidden}
       canopyCardHint: 'เลือกรัศมีทรงพุ่มเพื่อคำนวณพื้นที่ (พื้นที่ = π × รัศมี²)',
       canopyRadiusLabel: 'รัศมีทรงพุ่ม',
       unitMeter: 'ม.',
-      rainfallLabel: 'ปริมาณน้ำฝนคาดการณ์ราย 2 วัน', rainfallUnit: 'มม./2 วัน',
+      rainfallLabel: 'ปริมาณน้ำฝนคาดการณ์ราย 10 วัน', rainfallUnit: 'มม./10 วัน',
       rainMetaPrefix: 'ปริมาณน้ำฝนคาดการณ์ช่วงวันที่',
       rainMetaTo: 'ถึง',
       rainMetaSource: 'แหล่งข้อมูล: Open-Meteo',
+      rainMetaSourceTmd: 'แหล่งข้อมูล: กรมอุตุนิยมวิทยา (TMD)',
       rainMetaFilter: 'นับเฉพาะวันที่ฝนตั้งแต่ {n} มม.',
       waterStatusCardH2: 'สถานการณ์น้ำใกล้แปลง',
       waterStatusCardHint: 'แสดงเขื่อน/อ่างเก็บน้ำ ระดับน้ำแม่น้ำ/คลอง และฝนสะสม 24 ชั่วโมง บนแผนที่ใกล้แปลงของคุณ สำหรับติดตามสถานการณ์เท่านั้น ไม่ได้ใช้ในการคำนวณน้ำหรือปุ๋ยของแอป',
@@ -2400,12 +2405,13 @@ body.hv-report-open{overflow:hidden}
       calcWaterBtn: 'คำนวณเวลาให้น้ำ',
       waterResultEyebrow: 'ผลการคำนวณน้ำ',
       addCalendarBtn: '📅 เพิ่มลง Google Calendar',
-      calendarHint: 'สร้างการเตือนรดน้ำ 2 ครั้ง (ทุก 2 วัน) และเตือนคำนวณใหม่ในวันที่ 3',
+      calendarHint: 'สร้างการเตือนรดน้ำตามความถี่ที่คำนวณได้ตลอดช่วงพยากรณ์ 10 วัน และเตือนให้คำนวณใหม่เมื่อพยากรณ์หมดอายุ',
       calWaterTitle: '💧 รดน้ำอะโวคาโด',
       calRecalcTitle: '🔄 คำนวณปริมาณน้ำใหม่ในแอป',
       calWaterDetails: 'ปริมาณน้ำที่แนะนำ',
-      calRecalcDetails: 'ครบ 2 วันแล้ว พยากรณ์ฝนเปลี่ยน ควรเปิดแอปเพื่อคำนวณปริมาณน้ำและตรวจสอบพยากรณ์ฝนใหม่',
+      calRecalcDetails: 'ช่วงพยากรณ์ ETo และฝน 10 วันชุดเดิมสิ้นสุดแล้ว ควรเปิดแอปเพื่อดึงข้อมูลชุดใหม่และคำนวณปริมาณน้ำอีกครั้ง',
       calOpenApp: 'เปิดแอป',
+      calTimeLabel: 'เวลาที่ต้องการให้แจ้งเตือน',
       calNeedCalc: 'กรุณากดคำนวณเวลาให้น้ำก่อน',
       minutesUnit: 'นาที / ครั้ง', minutesCap: 'เวลาเปิดสปริงเกอร์',
       freqUnit: 'วัน / ครั้ง', freqCap: 'ความถี่ที่แนะนำ',
@@ -2525,7 +2531,7 @@ body.hv-report-open{overflow:hidden}
       rowGrowthStage: 'ระยะการเจริญเติบโต', rowKc: 'Kc (Netafim, อิง ETo)',
       rowEtoEntered: 'ETo ที่กรอก', unitMm10d: 'มม./10 วัน',
       rowEtcAdjusted: 'ETc ที่ปรับแล้ว',
-      rowRainfallSub: 'หักน้ำฝนวันนี้',
+      rowRainfallSub: 'หักน้ำฝนคาดการณ์ 10 วัน',
       rowNetEtc: 'ETc สุทธิ (หลังหักน้ำฝน)',
       rowCanopyRadius: 'รัศมีทรงพุ่ม',
       rowCanopyArea: 'พื้นที่ทรงพุ่มโดยประมาณ', unitM2: 'ตร.ม.',
@@ -2625,10 +2631,11 @@ body.hv-report-open{overflow:hidden}
       canopyCardHint: 'Choose the canopy radius to compute area (area = π × radius²)',
       canopyRadiusLabel: 'Canopy Radius',
       unitMeter: 'm',
-      rainfallLabel: '2-day Forecast Rainfall', rainfallUnit: 'mm/2 days',
+      rainfallLabel: '10-day Forecast Rainfall', rainfallUnit: 'mm/10 days',
       rainMetaPrefix: 'Forecast rainfall for',
       rainMetaTo: 'to',
       rainMetaSource: 'Source: Open-Meteo',
+      rainMetaSourceTmd: 'Source: Thai Meteorological Department (TMD)',
       rainMetaFilter: 'only days with {n} mm or more are counted',
       waterStatusCardH2: 'Nearby Water Status',
       waterStatusCardHint: 'Shows dams/reservoirs, river/canal water levels, and 24-hour accumulated rainfall on a map near your field. For situational awareness only — not used in the app\'s irrigation or fertilizer calculations.',
@@ -2803,12 +2810,13 @@ body.hv-report-open{overflow:hidden}
       calcWaterBtn: 'Calculate Irrigation Time',
       waterResultEyebrow: 'Irrigation Result',
       addCalendarBtn: '📅 Add to Google Calendar',
-      calendarHint: 'Creates 2 watering reminders (every 2 days), plus a recalculation reminder on day 3',
+      calendarHint: 'Creates watering reminders at the calculated frequency for the 10-day forecast window, plus a recalculation reminder when the forecast expires',
       calWaterTitle: '💧 Water the avocado',
       calRecalcTitle: '🔄 Recalculate irrigation in the app',
       calWaterDetails: 'Recommended water',
-      calRecalcDetails: 'Two days have passed and the rain forecast has changed. Open the app to recalculate the water amount and check the new rain forecast.',
+      calRecalcDetails: 'The 10-day ETo and rainfall forecast window has ended. Open the app to fetch the new forecast and recalculate the water amount.',
       calOpenApp: 'Open app',
+      calTimeLabel: 'Reminder time',
       calNeedCalc: 'Please calculate the irrigation time first',
       minutesUnit: 'minutes / event', minutesCap: 'Sprinkler run time',
       freqUnit: 'days / event', freqCap: 'Recommended frequency',
@@ -2928,7 +2936,7 @@ body.hv-report-open{overflow:hidden}
       rowGrowthStage: 'Growth stage', rowKc: 'Kc (Netafim, ETo-based)',
       rowEtoEntered: 'ETo entered', unitMm10d: 'mm/10 days',
       rowEtcAdjusted: 'Adjusted ETc',
-      rowRainfallSub: 'Rainfall subtracted today',
+      rowRainfallSub: '10-day forecast rainfall subtracted',
       rowNetEtc: 'Net ETc (after rainfall)',
       rowCanopyRadius: 'Canopy radius',
       rowCanopyArea: 'Approx. canopy area', unitM2: 'm²',
@@ -3888,10 +3896,10 @@ body.hv-report-open{overflow:hidden}
     const soilLabel = t(soil.nameKey);
 
     const noteTh = 'ระยะ<b>' + stageName + '</b> รัศมีทรงพุ่ม <b>' + radius + ' ม.</b> บน<b>' + soilLabel + '</b> ต้องการน้ำประมาณ <b>' + litersPerPeriod.toFixed(1) + ' ลิตร/ต้น/10 วัน</b> — เปิดสปริงเกอร์ครั้งละ <b>' + Math.round(minutesPerEvent) + ' นาที ทุก ' + intervalDays + ' วัน</b>'
-      + (rainfall > 0 ? ' (หักน้ำฝนคาดการณ์ราย 2 วัน ' + rainfall + ' มม. แล้ว)' : '')
+      + (rainfall > 0 ? ' (หักน้ำฝนคาดการณ์ราย 10 วัน ' + rainfall + ' มม. แล้ว)' : '')
       + (droughtStatus !== 'normal' ? ' (' + t('droughtNoteApplied') + ' ' + t('drought_' + droughtStatus) + ' · ' + Math.round(droughtFactor*100) + '%)' : '');
     const noteEn = '<b>' + stageName + '</b> stage, canopy radius <b>' + radius + ' m</b> on <b>' + soilLabel + '</b> needs approximately <b>' + litersPerPeriod.toFixed(1) + ' liters/tree/10 days</b> — run the sprinkler for <b>' + Math.round(minutesPerEvent) + ' minutes every ' + intervalDays + ' day(s)</b>'
-      + (rainfall > 0 ? ' (after subtracting ' + rainfall + ' mm of 2-day forecast rainfall)' : '')
+      + (rainfall > 0 ? ' (after subtracting ' + rainfall + ' mm of 10-day forecast rainfall)' : '')
       + (droughtStatus !== 'normal' ? ' (' + t('droughtNoteApplied') + ' ' + t('drought_' + droughtStatus) + ' · ' + Math.round(droughtFactor*100) + '%)' : '');
 
     let combinedNote = currentLang === 'en' ? noteEn : noteTh;
@@ -3928,8 +3936,17 @@ body.hv-report-open{overflow:hidden}
   }
 
   // Build Google Calendar "create event" links from the latest water result.
-  // Event 1: watering, repeating every 2 days (matches the 2-day rain forecast window).
-  // Event 2: on day 3, a reminder to recalculate in the app (forecast will have moved on).
+  // Event 1: watering at the calculated frequency (every 1 or 2 days), repeating
+  //          from tomorrow until the last day of the ETo/rain forecast window.
+  // Event 2: the day after the forecast window ends, a reminder to recalculate.
+  // Restore the farmer's reminder time (kept separately from the calculator inputs).
+  const CAL_TIME_KEY = 'avocado_app_cal_time_v1';
+  try{
+    const savedCalTime = localStorage.getItem(CAL_TIME_KEY);
+    const calTimeInit = document.getElementById('calTime');
+    if(calTimeInit && /^\d{2}:\d{2}$/.test(savedCalTime || '')) calTimeInit.value = savedCalTime;
+  }catch(e){}
+
   function addWateringToCalendar(){
     if(!lastWaterResult){
       alert(t('calNeedCalc'));
@@ -3947,14 +3964,34 @@ body.hv-report-open{overflow:hidden}
         + '00Z';
     }
 
+    // Reminder time chosen by the farmer (HH:MM, default 06:00), remembered on this device.
+    const calTimeEl = document.getElementById('calTime');
+    const tm = /^(\d{1,2}):(\d{2})/.exec((calTimeEl && calTimeEl.value) || '');
+    const calHour = tm ? Math.min(23, parseInt(tm[1], 10)) : 6;
+    const calMin = tm ? Math.min(59, parseInt(tm[2], 10)) : 0;
+    try{ localStorage.setItem(CAL_TIME_KEY, String(calHour).padStart(2,'0') + ':' + String(calMin).padStart(2,'0')); }catch(e){}
+
     const minutes = Math.max(1, Math.round(lastWaterResult.minutes || 1));
     const liters = (typeof lastWaterResult.litersPerEvent === 'number')
       ? lastWaterResult.litersPerEvent.toFixed(1) : null;
 
-    // Watering event: tomorrow 06:00 local, lasting `minutes`, repeating every 2 days.
+    // Watering event: tomorrow at the chosen time, lasting `minutes`, repeating every
+    // `interval` days until the last day of the forecast window. The window end
+    // comes from the ETo forecast (TMD / Open-Meteo); otherwise 10 days from today.
+    const interval = Math.max(1, Math.round(lastWaterResult.freqDays || 1));
     const start = new Date();
     start.setDate(start.getDate() + 1);
-    start.setHours(6, 0, 0, 0);
+    start.setHours(calHour, calMin, 0, 0);
+    let lastDay = new Date();
+    lastDay.setDate(lastDay.getDate() + 9);
+    if(etoSourceInfo && (etoSourceInfo.source === 'tmd' || etoSourceInfo.source === 'openmeteo')
+       && /^\d{4}-\d{2}-\d{2}$/.test(String(etoSourceInfo.end))){
+      const pe = String(etoSourceInfo.end).split('-').map(Number);
+      lastDay = new Date(pe[0], pe[1] - 1, pe[2]);
+    }
+    lastDay.setHours(calHour, calMin, 0, 0);
+    const spanDays = Math.round((lastDay - start) / 86400000);
+    const count = spanDays >= 0 ? Math.floor(spanDays / interval) + 1 : 1;
     const end = new Date(start.getTime() + minutes * 60000);
 
     let waterDetails = t('calWaterDetails') + ': ' + minutes + ' '
@@ -3966,12 +4003,13 @@ body.hv-report-open{overflow:hidden}
       + '&text=' + encodeURIComponent(t('calWaterTitle'))
       + '&dates=' + gcalStamp(start) + '/' + gcalStamp(end)
       + '&details=' + encodeURIComponent(waterDetails)
-      + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;INTERVAL=2;COUNT=2');
+      + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;INTERVAL=' + interval + ';COUNT=' + count);
 
-    // Recalculation reminder: day 3 at 06:00, 15-min event, with a link back to the app.
-    const recalc = new Date();
-    recalc.setDate(recalc.getDate() + 3);
-    recalc.setHours(6, 0, 0, 0);
+    // Recalculation reminder: the day after the forecast window ends, at the chosen time,
+    // 15-min event, with a link back to the app.
+    const recalc = new Date(spanDays >= 0 ? lastDay : start);
+    recalc.setDate(recalc.getDate() + 1);
+    recalc.setHours(calHour, calMin, 0, 0);
     const recalcEnd = new Date(recalc.getTime() + 15 * 60000);
 
     const appUrl = window.location.href.split('#')[0];
@@ -4165,7 +4203,8 @@ body.hv-report-open{overflow:hidden}
   // project's function URL, e.g.
   // 'https://abcdefghij.supabase.co/functions/v1/tmd-eto-proxy'
   const TMD_PROXY_URL = 'https://jmdnnbwhjuiqfvfdhmgm.supabase.co/functions/v1/tmd-eto-proxy';
-  const TMD_RAIN_PROXY_URL = 'https://jmdnnbwhjuiqfvfdhmgm.supabase.co/functions/v1/tmd-rain-proxy';
+  // 10-day forecast rainfall: TMD agromet API first, Open-Meteo fallback (see tmd-rain10-proxy).
+  const TMD_RAIN_PROXY_URL = 'https://jmdnnbwhjuiqfvfdhmgm.supabase.co/functions/v1/tmd-rain10-proxy';
   const GSC = 0.0820;
   const SIGMA = 4.903e-9;
 
@@ -4264,7 +4303,7 @@ body.hv-report-open{overflow:hidden}
           line = t('rainMetaPrefix') + ' ' + fmtDateDMY(p.start_date)
                + ' ' + t('rainMetaTo') + ' ' + fmtDateDMY(p.end_date) + ' · ';
         }
-        line += t('rainMetaSource');
+        line += rdata.source === 'tmd' ? t('rainMetaSourceTmd') : t('rainMetaSource');
         if(typeof rdata.min_daily_mm === 'number' && rdata.min_daily_mm > 0){
           line += ' · ' + t('rainMetaFilter').replace('{n}', rdata.min_daily_mm);
         }
